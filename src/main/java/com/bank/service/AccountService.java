@@ -7,10 +7,11 @@ import com.bank.entity.Account;
 
 public interface AccountService {
 
-	public Account getById(Long id);
+	public  List<Account> getById(Long customerId);
 	public List<Account> getAllAccount();
-	public void addAccount(Long id,Account a);
-	public void deleteAccount(Long id);
+	public void addAccount(Long customerId,Account a);
+	public void deleteAccount(Long customerId);
 	public Account updateAccount(Long accountNumber,Account a);
+	public Account getAccountByaccNo(Long accountNumber);
 	
 }

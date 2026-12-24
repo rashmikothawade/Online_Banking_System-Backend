@@ -2,6 +2,7 @@ package com.bank.controller;
 
 import java.util.List;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,7 +17,7 @@ import com.bank.entity.Customer;
 import com.bank.service.CustomerServiceImpl;
 
 import jakarta.validation.Valid;
-
+@CrossOrigin("*")
 @RestController
 @RequestMapping("/customer")
 public class CustomerController {
@@ -41,8 +42,15 @@ public class CustomerController {
 
 	@PostMapping("/login")
 	public Customer login(@RequestBody LoginRequest request) {
+		  Customer c = cs.login(request.getEmail(), request.getPassword());
 
-		return cs.login(request.getEmail(), request.getPassword());
+		    if (c == null) {
+		        throw new RuntimeException("Invalid Email or Password");
+		    }
+
+		    return c;
+//
+//		return cs.login(request.getEmail(), request.getPassword());
 	}
 
 	@GetMapping

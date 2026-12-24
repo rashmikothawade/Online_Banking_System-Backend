@@ -9,4 +9,6 @@ import com.bank.entity.Account;
 public interface AccountRepository extends JpaRepository<Account, Long>{
 
 	List<Account> findByCustomer_CustomerId(Long customerId);
+	
+	Account findAccountByAccountNumber(Long accountNumber);
 }

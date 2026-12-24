@@ -9,4 +9,6 @@ public interface CustomerRepository extends JpaRepository<Customer, Long>{
 	boolean existsByEmail(String email);
 	
 	 Customer findByEmailAndPassword(String email, String password);
+	 
+	 Customer findByEmail(String email);
 }

@@ -24,8 +24,8 @@ public class AccountServiceImpl implements AccountService {
 	}
 
 	@Override
-	public void deleteAccount(Long id) {
-		ar.deleteById(id);
+	public void deleteAccount(Long customerId) {
+		ar.deleteById(customerId);
 
 	}
 
@@ -36,15 +36,17 @@ public class AccountServiceImpl implements AccountService {
 	}
 
 	@Override
-	public Account getById(Long id) {
+	public List <Account> getById(Long customerId) {
 
-		return ar.findById(id).orElseThrow(() -> new RuntimeException("Account Not Found"));
+		return ar.findByCustomer_CustomerId(customerId);
+//		return ar.findById(customerId).orElseThrow(() -> new RuntimeException("Account Not Found"));
+		
 	}
 
 	@Override
-	public void addAccount(Long id, Account a) {
+	public void addAccount(Long customerId, Account a) {
 
-		Customer co = cr.findById(id).orElseThrow(() -> new RuntimeException("Customer Not Found"));
+		Customer co = cr.findById(customerId).orElseThrow(() -> new RuntimeException("Customer Not Found"));
 		a.setAccountStatus("ACTIVE");
 		a.setAccountCreatedAt(LocalDateTime.now());
 		a.setCustomer(co);
@@ -61,4 +63,9 @@ public class AccountServiceImpl implements AccountService {
 		return ar.save(old);
 	}
 
+	@Override
+	public Account getAccountByaccNo(Long accountNumber) {
+		
+		return ar.findAccountByAccountNumber(accountNumber);
+	}
 }
