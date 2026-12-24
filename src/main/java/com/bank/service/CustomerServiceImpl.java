@@ -25,6 +25,7 @@ public class CustomerServiceImpl implements CustomerService {
 		if (cr.existsByEmail(c.getEmail())) {
 			throw new RuntimeException("Email already registered!");
 		}
+		c.setStatus("ACTIVE");
 		c.setRole("CUSTOMER");
 		cr.save(c);
 	}
