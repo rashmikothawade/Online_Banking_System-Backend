@@ -13,10 +13,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.bank.entity.Account;
 import com.bank.entity.Customer;
+import com.bank.entity.TransactionHistory;
 import com.bank.repository.AccountRepository;
 import com.bank.repository.CustomerRepository;
+import com.bank.repository.TransactionRepository;
 import com.bank.service.AccountServiceImpl;
 import com.bank.service.CustomerServiceImpl;
+import com.bank.service.TransactionServiceImpl;
 
 @CrossOrigin("*")
 @RestController
@@ -27,12 +30,23 @@ public class AdminController {
 	AccountServiceImpl as;
 	AccountRepository ar;
 	CustomerServiceImpl cs;
+	TransactionServiceImpl ts;
+	TransactionRepository tr;
 
-	public AdminController(CustomerRepository cr, AccountRepository ar, AccountServiceImpl as, CustomerServiceImpl cs) {
+	public AdminController(CustomerRepository cr, AccountRepository ar, AccountServiceImpl as, CustomerServiceImpl cs,
+			TransactionServiceImpl ts, TransactionRepository tr) {
 		this.cr = cr;
 		this.as = as;
 		this.ar = ar;
 		this.cs = cs;
+		this.ts = ts;
+		this.tr = tr;
+
+	}
+	
+	@GetMapping("/transactionList")
+	public List<TransactionHistory> getAllTransactions(){
+		return tr.findAll();
 	}
 
 	@GetMapping("/customers")
@@ -40,17 +54,55 @@ public class AdminController {
 		List<Customer> custList = cr.findAll();
 		return custList;
 	}
+	
+	
+
+	@GetMapping("/accounts")
+	public List<Account> getAllAccounts() {
+		return ar.findAll();
+	}
 
 	@GetMapping("/customer/{customerId}")
 	public Customer getCustomerById(@PathVariable Long customerId) {
 		Customer c = cr.findById(customerId).get();
 		return c;
 	}
+//
+//	@DeleteMapping("/customer/{customerId}")
+//	public String deleteCustomer(@PathVariable Long customerId) {
+//		cr.deleteById(customerId);
+//		return "Customer Delete By Admin..!!";
+//	}
 
-	@DeleteMapping("/customer/{customerId}")
-	public String deleteCustomer(@PathVariable Long customerId) {
-		cr.deleteById(customerId);
-		return "Customer Delete By Admin..!!";
+	@PutMapping("/customer/deactivate/{customerId}")
+	public String deactivateCustomer(@PathVariable Long customerId) {
+
+		Customer c = cr.findById(customerId).orElseThrow(() -> new RuntimeException("Customer Not Found"));
+
+		c.setStatus("INACTIVE");
+
+		cr.save(c);
+
+		return "Customer Deactivated Successfully!";
+	}
+
+	@PutMapping("/customer/activate/{customerId}")
+	public String activateCustomer(@PathVariable Long customerId) {
+
+		Customer c = cr.findById(customerId).orElseThrow(() -> new RuntimeException("Customer Not Found"));
+
+		c.setStatus("ACTIVE");
+		cr.save(c);
+
+		List<Account> accounts = ar.findByCustomer_CustomerId(customerId);
+
+		for (Account acc : accounts) {
+			acc.setAccountStatus("ACTIVE");
+		}
+
+		ar.saveAll(accounts);
+
+		return "Customer and All Accounts Activated Successfully!";
 	}
 
 	@DeleteMapping("/account/{accountNumber}")
@@ -75,6 +127,5 @@ public class AdminController {
 
 		return cs.updateProfile(customerId, c);
 	}
-	
 
 }

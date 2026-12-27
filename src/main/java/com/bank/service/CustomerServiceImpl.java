@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 
 //import com.bank.entity.Account;
 import com.bank.entity.Customer;
+import com.bank.exception.CustomerNotFoundException;
+import com.bank.exception.DuplicateEmailException;
 import com.bank.repository.AccountRepository;
 import com.bank.repository.CustomerRepository;
 
@@ -14,20 +16,30 @@ public class CustomerServiceImpl implements CustomerService {
 
 	CustomerRepository cr;
 	AccountRepository ar;
+	EmailService es;
 
-	public CustomerServiceImpl(CustomerRepository cr, AccountRepository ar) {
+	public CustomerServiceImpl(CustomerRepository cr, AccountRepository ar, EmailService es) {
 		this.cr = cr;
 		this.ar = ar;
+		this.es = es;
 	}
 
 	@Override
 	public void addCustomer(Customer c) {
-		if (cr.existsByEmail(c.getEmail())) {
-			throw new RuntimeException("Email already registered!");
-		}
-		c.setStatus("ACTIVE");
-		c.setRole("CUSTOMER");
-		cr.save(c);
+
+	    if (cr.existsByEmail(c.getEmail())) {
+	        throw new DuplicateEmailException("Email already registered!");
+	    }
+
+	    c.setStatus("ACTIVE");
+	    c.setRole("CUSTOMER");
+
+	    cr.save(c);
+
+	    es.sendRegistrationEmail(
+	        c.getEmail(),
+	        c.getFirstName()
+	    );
 	}
 
 	@Override
@@ -44,17 +56,17 @@ public class CustomerServiceImpl implements CustomerService {
 
 	@Override
 	public Customer getCustomerById(Long customerId) {
-		Customer c = cr.findById(customerId).orElseThrow(() -> new RuntimeException("Customer Not Found"));
+		Customer c = cr.findById(customerId).orElseThrow(() -> new CustomerNotFoundException("Customer Not Found with ID : "+customerId));
 		return c;
 	}
 
 	@Override
 	public Customer login(String email, String password) {
 
+		// Admin Login
 		if (email.equals("admin@gmail.com") && password.equals("admin@123")) {
 
 			Customer admin = new Customer();
-
 			admin.setFirstName("Bank");
 			admin.setLastName("Admin");
 			admin.setEmail("admin@gmail.com");
@@ -63,10 +75,24 @@ public class CustomerServiceImpl implements CustomerService {
 			return admin;
 		}
 
-		// Check Customer credentials in database
-		Customer c = cr.findByEmailAndPassword(email, password);
+		// Fetch customer from database
+		Customer customer = cr.findByEmail(email);
 
-		return c;
+		if (customer == null) {
+			return null;
+		}
+
+		// Check customer status
+		if ("INACTIVE".equalsIgnoreCase(customer.getStatus())) {
+			return null;
+		}
+
+		// Check password
+		if (customer.getPassword().equals(password)) {
+			return customer;
+		}
+
+		return null;
 	}
 
 	@Override
