@@ -89,5 +89,9 @@ public class TransactionHistory {
 	public void setStatus(String status) {
 		this.status = status;
 	}
+	
+	public Long getAccountNumber() {
+	    return account != null ? account.getAccountNumber() : null;
+	}
 
 }

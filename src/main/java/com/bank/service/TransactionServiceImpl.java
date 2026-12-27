@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 
 import com.bank.entity.Account;
 import com.bank.entity.TransactionHistory;
+import com.bank.exception.AccountNotFoundException;
+import com.bank.exception.InsufficientBalanceException;
+import com.bank.exception.InvalidAmountException;
 import com.bank.repository.AccountRepository;
 import com.bank.repository.TransactionRepository;
 
@@ -25,11 +28,16 @@ public class TransactionServiceImpl implements TransactionService {
 	@Override
 	public String deposite(Long accountNumber, Double amount) {
 		if (amount == null || amount <= 0) {
-			throw new RuntimeException("Invalid deposit amount");
+			throw new InvalidAmountException("Amount must be greater than Zero");
 
 		}
+		if (amount < 200) {
+		    throw new InvalidAmountException(
+		        "Deposit amount must be greater than 200"
+		    );
+		}
 		// find account
-		Account acc = ar.findById(accountNumber).orElseThrow(() -> new RuntimeException("Account Not Found"));
+		Account acc = ar.findById(accountNumber).orElseThrow(() -> new AccountNotFoundException("Account Not Found"));
 
 		// update balance
 		Double newBalance = acc.getBalance() + amount;
@@ -48,12 +56,17 @@ public class TransactionServiceImpl implements TransactionService {
 	public String withdraw(Long accountNumber, Double amount) {
 
 		if (amount == null || amount <= 0) {
-			throw new RuntimeException("Invalid Withdraw amount");
+			throw new InvalidAmountException("Amount must be greater than Zero");
 		}
-		Account acc = ar.findById(accountNumber).orElseThrow(() -> new RuntimeException("Account Not Found"));
+		if (amount < 200) {
+		    throw new InvalidAmountException(
+		        "Withdrawal amount must be greater than 200"
+		    );
+		}
+		Account acc = ar.findById(accountNumber).orElseThrow(() -> new AccountNotFoundException("Account Not Found"));
 
 		if (acc.getBalance() < amount) {
-			throw new RuntimeException("Insufficient Balance");
+			throw new InsufficientBalanceException("Insufficient Balance");
 		}
 
 		Double newBalance = acc.getBalance() - amount;
